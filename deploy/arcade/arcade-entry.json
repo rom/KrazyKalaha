@@ -1,0 +1,63 @@
+{
+  "id": "krazy-kalaha",
+  "title": "Krazy Kalaha",
+  "tagline": "Sow, capture, go krazy",
+  "description": "The classic mancala board game in seven rule sets — Kalah (3, 4 or 6 seeds), Avalanche, Oware, Congkak and Krazy Kalaha with star, bomb, swirl and bonus pits — plus custom rules. A 40-level campaign through a garden, a living room, a café, the beach, a game room, the woods, the jungle, a club and a rooftop lounge, with a boss every ten levels and a megaboss at level 40. 2D or 3D board, six difficulties from Super Easy to Insane, XP, stamina and strength, English and Swedish.",
+  "genre": "Board game",
+  "released": "2026-12-20",
+  "color": "#ffb02e",
+  "cover": "krazy-kalaha.jpg",
+  "players": "1",
+  "tags": ["mancala", "7 variants", "40 levels", "bosses", "2D/3D", "6 difficulties", "gamepad"],
+  "translations": {
+    "sv": {
+      "tagline": "Så, fånga, bli galen",
+      "description": "Det klassiska mankalaspelet i sju regeluppsättningar — Kalah (3, 4 eller 6 frön), Lavin, Oware, Congkak och Krazy Kalaha med stjärn-, bomb-, virvel- och bonusgropar — plus egna regler. En kampanj med 40 nivåer genom en trädgård, ett vardagsrum, ett kafé, stranden, ett spelrum, skogen, djungeln, en klubb och en taklounge, med en boss var tionde nivå och en megaboss på nivå 40. Bräde i 2D eller 3D, sex svårighetsgrader från Superlätt till Galen, XP, uthållighet och styrka, engelska och svenska.",
+      "genre": "Brädspel",
+      "tags": ["mankala", "7 varianter", "40 nivåer", "bossar", "2D/3D", "6 svårighetsgrader", "handkontroll"],
+      "controls": [
+        { "keys": "Mus / pekskärm", "action": "Klicka på en grop för att så från den" },
+        { "keys": "Pilar", "action": "Välj grop" },
+        { "keys": "Mellanslag / Enter", "action": "Så från gropen" },
+        { "keys": "1–7", "action": "Så direkt från grop 1–7" },
+        { "keys": "H", "action": "Tips" },
+        { "keys": "U", "action": "Ångra" },
+        { "keys": "V", "action": "Växla 2D / 3D" },
+        { "keys": "Esc", "action": "Pausmeny" }
+      ]
+    }
+  },
+  "command": "krazykalaha",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "Mouse / touch", "action": "Click a pit to sow from it" },
+    { "keys": "Arrows", "action": "Choose a pit" },
+    { "keys": "Space / Enter", "action": "Sow from the pit" },
+    { "keys": "1–7", "action": "Sow straight from pit 1–7" },
+    { "keys": "H", "action": "Hint" },
+    { "keys": "U", "action": "Undo" },
+    { "keys": "V", "action": "Toggle 2D / 3D view" },
+    { "keys": "Esc", "action": "Pause menu" }
+  ],
+  "keys": {
+    "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight",
+    "a": "Space", "b": "KeyU", "x": "KeyH", "y": "KeyV",
+    "start": "Enter", "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/KrazyKalaha",
+    "build": "make build",
+    "install": ["bin/krazykalaha:krazykalaha"]
+  }
+}

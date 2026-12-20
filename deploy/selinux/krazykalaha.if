@@ -1,0 +1,33 @@
+## <summary>Krazy Kalaha game server.</summary>
+
+########################################
+## <summary>
+##	Read the Krazy Kalaha configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`krazykalaha_read_config',`
+	gen_require(`
+		type krazykalaha_etc_t;
+	')
+	read_files_pattern($1, krazykalaha_etc_t, krazykalaha_etc_t)
+')
+
+########################################
+## <summary>
+##	Write ACME challenge files into the Krazy Kalaha webroot
+##	(for certbot/lego in webroot mode).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`krazykalaha_manage_acme',`
+	gen_require(`
+		type krazykalaha_acme_t;
+	')
+	manage_files_pattern($1, krazykalaha_acme_t, krazykalaha_acme_t)
+	manage_dirs_pattern($1, krazykalaha_acme_t, krazykalaha_acme_t)
+')
