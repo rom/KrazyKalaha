@@ -47,7 +47,9 @@ export function createBoard2D(canvas, opts = {}) {
     const r = rect();
     rot = r.w / r.h < 1.25;
     const bw = rot ? L.H : L.W, bh = rot ? L.W : L.H;
-    unit = Math.min(r.w / (bw + 0.3), r.h / (bh + 0.3), 150);
+    // the cap follows the root font size, which scales with the viewport (4K TVs)
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    unit = Math.min(r.w / (bw + 0.3), r.h / (bh + 0.3), 150 * rem / 13);
     ox = r.x + (r.w - bw * unit) / 2;
     oy = r.y + (r.h - bh * unit) / 2;
     boardImg = null;

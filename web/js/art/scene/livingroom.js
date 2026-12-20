@@ -146,6 +146,14 @@ export default {
     g.fillRect(0, 0, W, env.H);
     g.restore();
     env.grade(g);
+    // static light from the lamp and the fire (after the grade so it stays warm at night)
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, W, env.H);
+    holePaths(g, env, st);
+    g.clip('evenodd');
+    bakeLights(g, env, st);
+    g.restore();
   },
 
   update(dt, env, st) {
@@ -339,8 +347,7 @@ export default {
     const fb = fp.fb;
     const fx = fb.x + fb.w / 2;
     const fl = st.fl;
-    glowEllipse(g, fx, floorY + 30 * s, fp.w * 0.75, 90 * s, '#ff8a30', (env.night ? 0.4 : 0.22) * fl);
-    glow(g, fx, fb.y0 + fb.h * 0.5, fp.w * 1.5, '#ff7020', (env.night ? 0.2 : 0.08) * fl);
+    glowEllipse(g, fx, floorY + 24 * s, fp.w * 0.6, 60 * s, '#ff8a30', (env.night ? 0.3 : 0.16) * (fl - 0.7) * 3);
     for (const e of st.embers) {
       const a = 0.5 + 0.5 * Math.sin(t * 2.2 + e.ph);
       glow(g, e.x, e.y, e.r * 2.2, '#ff5010', 0.55 * a * fl, true);
@@ -390,17 +397,6 @@ export default {
       g.fill();
     }
 
-    // ---- floor lamp glow
-    const L = st.lamp;
-    if (L.x > -80 * s) {
-      const fk = env.night ? 1 : 0.6;
-      const sy = L.shadeY;
-      lightCone(g, L.x, sy + L.sh, 0, 260 * s, 0.5, '#ffc070', 0.16 * fk);
-      lightCone(g, L.x, sy, Math.PI, 120 * s, 0.38, '#ffd090', 0.14 * fk);
-      glow(g, L.x, sy + L.sh * 0.5, 220 * s, '#ffb050', 0.28 * fk);
-      glowEllipse(g, L.x, sy + L.sh * 0.55, L.sw * 0.55, L.sh * 0.6, '#ffe0a0', 0.5 * fk);
-      glowEllipse(g, L.x, L.base, 130 * s, 26 * s, '#ffc070', 0.12 * fk);
-    }
   },
 };
 
@@ -442,6 +438,25 @@ function holePaths(g, env, st) {
     g.arc(d.x + d.w / 2, d.y + d.w / 2, d.w / 2, Math.PI, 0);
     g.lineTo(d.x + d.w, d.y + d.h);
     g.closePath();
+  }
+}
+
+function bakeLights(g, env, st) {
+  const { s } = env;
+  const { fp, floorY } = st;
+  const fb = fp.fb;
+  const fx = fb.x + fb.w / 2;
+  glowEllipse(g, fx, floorY + 30 * s, fp.w * 0.75, 90 * s, '#ff8a30', env.night ? 0.32 : 0.16);
+  glow(g, fx, fb.y0 + fb.h * 0.5, fp.w * 1.5, '#ff7020', env.night ? 0.18 : 0.07);
+  const L = st.lamp;
+  if (L.x > -80 * s) {
+    const fk = env.night ? 1 : 0.6;
+    const sy = L.shadeY;
+    lightCone(g, L.x, sy + L.sh, 0, 260 * s, 0.5, '#ffc070', 0.16 * fk);
+    lightCone(g, L.x, sy, Math.PI, 120 * s, 0.38, '#ffd090', 0.14 * fk);
+    glow(g, L.x, sy + L.sh * 0.5, 220 * s, '#ffb050', 0.28 * fk);
+    glowEllipse(g, L.x, sy + L.sh * 0.55, L.sw * 0.55, L.sh * 0.6, '#ffe0a0', 0.5 * fk);
+    glowEllipse(g, L.x, L.base, 130 * s, 26 * s, '#ffc070', 0.12 * fk);
   }
 }
 

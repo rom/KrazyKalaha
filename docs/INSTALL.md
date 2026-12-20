@@ -27,8 +27,10 @@ Requirements: Go 1.24 or newer, `make`, `git`. For the certificate scripts:
 ```sh
 git clone https://github.com/rom/KrazyKalaha
 cd KrazyKalaha
-make build          # -> bin/krazykalaha (static, CGO_ENABLED=0, -trimpath, stripped)
+make build          # -> web/wasm/engine.wasm (rules + AI) and bin/krazykalaha
+                    #    (static, CGO_ENABLED=0, -trimpath, stripped)
 make test           # go test -race ./... plus the sandbox tests without cgo
+make jstest         # JavaScript rules replay the Go golden vectors (Node 18+)
 make lint           # go vet (linux/amd64, linux/arm64, darwin), gofmt, shellcheck
 bin/krazykalaha -version
 ```

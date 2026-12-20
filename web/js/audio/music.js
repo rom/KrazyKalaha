@@ -204,7 +204,7 @@ function hiss(dest, t, type, freq, q, tau, vel, attack = 0.001) {
   v.done();
 }
 
-/** Amplitude-modulated band-passed noise: güiro / güira / guacharaca scrape. */
+/** Amplitude-modulated band-passed noise: a scraper / ratchet sound. */
 function scrape(dest, t, dur, freq, rate, vel) {
   const v = voice(dest);
   const s = noiseSrc(v);
@@ -612,26 +612,7 @@ export const INSTRUMENTS = {
     v.src(o, t, t + Math.min(dur + 0.6, tau * 6));
     v.done();
   },
-  tres(d, t, m, vel, dur) {
-    const v = voice(d);
-    const f = mtof(m);
-    const lp = filter(v, 'lowpass', Math.min(10000, f * 16), 0.8);
-    sweepTo(lp.frequency, t, Math.max(1500, f * 4), 0.3);
-    const a = osc(v, wave('steel'), f, -4);
-    const b = osc(v, wave('steel'), f * 2, 5); // octave course
-    const bg = gainNode(v, 0.45);
-    a.connect(lp);
-    b.connect(bg).connect(lp);
-    lp.connect(v.out);
-    const g = v.out.gain;
-    pluck(g, t, vel * 0.3, 0.002, 0.45);
-    g.setTargetAtTime(0, t + dur, 0.08);
-    const end = t + Math.min(dur + 0.5, 2.7);
-    v.src(a, t, end);
-    v.src(b, t, end);
-    v.done();
-  },
-  /** Baby bass / upright: round pluck with a quick filter close. */
+  /** Upright bass: round pluck with a quick filter close. */
   bass(d, t, m, vel, dur) {
     const v = voice(d);
     const f = mtof(m);
@@ -2069,9 +2050,9 @@ function buildDef(spec) {
 
 /** Per-style loudness trim in dB (measured with OfflineAudioContext renders). */
 const STYLE_TRIM = {
-  folk_waltz: 3.5, pastoral: 0.7, lofi: 0, soft_pop: 1.8, bossa: -2.6, cafe_jazz: 2.6,
-  reggae: 1.9, calypso: -0.3, surf: 0.5, chiptune: 5.5, funk: 3, celtic: 0.6, nordic: 3,
-  tribal: 0.2, afrobeat: 2.5, house: -2.7, disco: -0.8, electro: 0.8, smooth_jazz: 0.2, swing: 3.2,
+  folk_waltz: 3.5, pastoral: 0.7, lofi: 0, soft_pop: 1.2, bossa: -2.6, cafe_jazz: 2.6,
+  reggae: 1.9, calypso: -0.3, surf: 0.5, chiptune: 5.5, funk: 2.2, celtic: 0.6, nordic: 3,
+  tribal: 0.2, afrobeat: 1, house: -2.7, disco: -0.8, electro: -1.5, smooth_jazz: 0.2, swing: 3.2,
   boss: -1.3, mega: -2.2,
 };
 

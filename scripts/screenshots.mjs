@@ -64,8 +64,8 @@ try {
   await shot(p, 'title');
   await p.click('[data-go="new"]'); await sleep(700);
   await shot(p, 'new-campaign');
-  await p.click('[data-start]'); await sleep(5000);
-  await play(p, 4); await sleep(1000);
+  await p.click('[data-start]'); await sleep(8000);
+  await play(p, 4, 5000); await sleep(1000);
   await shot(p, 'game-3d');
   await p.keyboard.press('KeyV'); await sleep(1200);
   await play(p, 2); await sleep(800);
@@ -126,12 +126,13 @@ try {
   p = await page({ width: 390, height: 844 }, { dpr: 2, view: '3d' });
   await shot(p, 'phone-title');
   await quick(p, { variant: 'kalah', scene: 'garden' });
-  await play(p, 4);
+  await sleep(4000);
+  await play(p, 4, 6000);
   await shot(p, 'phone-game');
   await p.context().close();
 
-  p = await page({ width: 3840, height: 2160 }, { view: '3d' });
-  await p.click('[data-go="demo"]'); await sleep(22000);
+  p = await page({ width: 3840, height: 2160 }, { view: '2d' });
+  await p.click('[data-go="demo"]'); await sleep(60000);
   await shot(p, 'demo-4k');
   await p.context().close();
 } finally {

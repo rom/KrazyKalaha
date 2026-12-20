@@ -172,8 +172,14 @@ can be switched off in the settings.
 `audio/engine.js` owns one `AudioContext` with music and effects buses, a
 generated-impulse reverb and a master compressor; it is created lazily and
 unlocked on the first gesture. `audio/music.js` composes a different track
-for each of the 40 levels from the level and the style of its venue, plus
-menu, boss, megaboss, victory, defeat, demo and credits themes, scheduled
+for each of the 40 levels from the level and the style of its venue —
+folk waltz and pastoral in the garden, lo-fi and soft pop in the living
+room, bossa nova and café jazz, reggae, calypso and surf rock on the beach,
+chiptune and funk in the game room, celtic jig and nordic folk in the woods,
+jungle drums and afrobeat, house, disco and electro in the club, smooth jazz
+and big-band swing in the lounge, dramatic boss and megaboss tracks — with
+the key moving round the circle of fifths, plus menu, victory, defeat, demo
+and credits themes, scheduled
 with a look-ahead clock and crossfaded. `audio/sfx.js` synthesises every
 sound effect (seed clicks pitched by pit, store thuds, captures, krazy pit
 effects, powers, UI).
