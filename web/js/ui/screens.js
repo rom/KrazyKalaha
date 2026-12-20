@@ -64,6 +64,7 @@ export function loadRun() {
   try { const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return r && !r.over ? r : null; } catch { return null; }
 }
 function saveRun(run) { try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* ignore */ } }
+let endRequested = false;
 function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch { /* ignore */ } }
 
 const avatars = () => app.roster.filter((r) => r.kind === 'player');
@@ -263,7 +264,13 @@ export async function playLevel(run) {
   });
   run.playSeconds += Math.round((performance.now() - started) / 1000);
   showBoard(false);
-  if (res.quit) { saveRun(run); return mapScreen(run); }
+  if (res.quit) {
+    // "End campaign" in the pause menu quits the match and ends the run here,
+    // after the match has really stopped (so nothing saves the run again)
+    if (endRequested) { endRequested = false; return endRun(run); }
+    saveRun(run);
+    return mapScreen(run);
+  }
   if (res.won) {
     const gains = C.winLevel(run, res);
     saveRun(run);
@@ -616,7 +623,7 @@ export function pauseMenu() {
     if (act === 'settings') settingsScreen(pauseMenuAgain);
     if (act === 'help') helpScreen(pauseMenuAgain);
     if (act === 'quit') { clearScreen(); m.quit(); }
-    if (act === 'end') { if (await confirmBox(t('menu.endRun') + '?')) { clearScreen(); m.quit(); setTimeout(() => endRun(loadRun() || run), 50); } }
+    if (act === 'end') { if (await confirmBox(t('menu.endRun') + '?')) { endRequested = true; clearScreen(); m.quit(); } }
     if (act === 'exit') exitToArcade();
   });
 }

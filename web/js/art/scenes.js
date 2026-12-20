@@ -127,10 +127,16 @@ export function createScene(id, canvas, opts = {}) {
       env.dpr = Math.max(0.5, Math.min(3, dpr));
       // composition scale: 1 at 1080p, follows height but never so large that
       // a narrow portrait screen shows only a sliver of the scene
-      env.s = Math.min(env.H / 1080, env.W / 560);
+      env.s = Math.max(MIN_S, Math.min(env.H / 1080, env.W / 560));
       env.cx = env.W / 2;
       canvas.width = Math.round(env.W * env.dpr);
       canvas.height = Math.round(env.H * env.dpr);
+      // A window squeezed to a sliver (minimising, resizing, full-screen
+      // switches, a hidden frame) gives a tiny scale, and the painters' loops
+      // step by multiples of it: thousands of times more work, enough to
+      // hang the page (and the arcade launcher around it). Paint nothing
+      // until the next sensible size.
+      if (env.W < MIN_SIDE || env.H < MIN_SIDE) { st = back = front = null; return; }
       build();
     },
     update(dt) {
@@ -165,6 +171,10 @@ export function createScene(id, canvas, opts = {}) {
   return api;
 }
 
+// below this size (CSS px) a scene is not painted at all; scale floor
+const MIN_SIDE = 160;
+const MIN_S = 0.14;
+
 function clamp01(v) {
   v = +v || 0;
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -172,13 +182,20 @@ function clamp01(v) {
 
 /** Static frame of a scene for menus / level select. */
 export function sceneThumbnail(id, w, h) {
-  const canvas = document.createElement('canvas');
-  const sc = createScene(id, canvas, { quality: 'high', seed: 1 });
-  sc.resize(w, h, 1);
+  // paint at a comfortable size (scenes do not paint tiny canvases), then scale down
+  const k = Math.max(1, 400 / Math.max(1, Math.min(w, h)));
+  const big = document.createElement('canvas');
+  const sc = createScene(id, big, { quality: 'high', seed: 1 });
+  sc.resize(w * k, h * k, 1);
   // let animated elements settle into a natural-looking pose
   for (let i = 0; i < 40; i++) sc.update(1 / 20);
   sc.render();
   sc.destroy();
+  if (k === 1) return big;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w));
+  canvas.height = Math.max(1, Math.round(h));
+  canvas.getContext('2d').drawImage(big, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 
