@@ -20,8 +20,10 @@ Everything below is also in the game itself: **Help & rules** (or **F1**).
 | Demo | watch two computer players; it also starts by itself after a while on the title screen |
 | Exit to arcade | only shown inside the Arcade launcher |
 
-The language buttons in the top right corner switch between English and
-Swedish at any time.
+**Language:** click a flag — 🇬🇧 English or 🇸🇪 Svenska — in the top right
+corner of the title screen. During a match the flag button in the header
+switches language on the spot, and **Settings → Game → Language** offers the
+same choice. All three are one setting, remembered in the browser.
 
 ## The board and a move
 

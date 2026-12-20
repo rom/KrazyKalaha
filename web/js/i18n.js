@@ -45,3 +45,17 @@ export function applyI18n(root = document) {
   for (const el of root.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
   for (const el of root.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
 }
+
+// Flags as inline SVG (emoji flags do not render on every platform).
+let flagSeq = 0;
+export function flagSVG(l) {
+  const id = 'kkf' + (++flagSeq);
+  if (l === 'sv') {
+    return '<svg class="flag" viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc02"/><rect y="4" width="16" height="2" fill="#fecc02"/></svg>';
+  }
+  return `<svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="${id}s"><path d="M0,0v30h60v-30z"/></clipPath>` +
+    `<clipPath id="${id}t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><g clip-path="url(#${id}s)">` +
+    '<path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/>' +
+    `<path d="M0,0L60,30M60,0L0,30" clip-path="url(#${id}t)" stroke="#c8102e" stroke-width="4"/>` +
+    '<path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>';
+}

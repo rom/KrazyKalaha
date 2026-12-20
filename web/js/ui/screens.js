@@ -2,7 +2,7 @@
 // top 10, settings, help, pause and results. Each screen is plain HTML built
 // from templates; user-supplied text always goes through esc().
 
-import { t, tr, getLang, setLang, applyI18n, LANGS } from '../i18n.js';
+import { t, tr, getLang, setLang, applyI18n, LANGS, flagSVG } from '../i18n.js';
 import { settings, setSetting, resetSettings, keys, bindKey, keyLabel, DEFAULT_KEYS, THEMES, applyTheme } from '../settings.js';
 import { app, esc, setScene, showBoard, getBoard, toast, sleep, closeSheet, showSheet, confetti, preload3D } from '../app.js';
 import { runMatch } from '../game.js';
@@ -77,7 +77,7 @@ export function titleScreen() {
   warmUp();
   const run = loadRun();
   const el = mount('title', `
-    <div class="lang-switch">${Object.entries(LANGS).map(([k, v]) => `<button class="btn ${getLang() === k ? 'on' : ''}" data-lang="${k}">${v}</button>`).join('')}</div>
+    <div class="lang-switch" role="group" aria-label="${esc(t('settings.language'))}">${Object.entries(LANGS).map(([k, v]) => `<button class="btn ${getLang() === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${getLang() === k}" title="${v}">${flagSVG(k)}<span>${v}</span></button>`).join('')}</div>
     <div class="title-wrap">
       <div class="logo"><span class="l1">Krazy</span><span class="l2">Kalaha</span><span class="tag">${t('app.tagline')}</span></div>
       <nav class="menu">
@@ -94,7 +94,7 @@ export function titleScreen() {
     <div class="corner">v${esc(app.config.version || 'dev')}</div>`);
   el.addEventListener('click', (e) => {
     const l = e.target.closest('[data-lang]');
-    if (l) { setSetting('lang', l.dataset.lang); setLang(l.dataset.lang); applyI18n(); titleScreen(); return; }
+    if (l) { setSetting('lang', l.dataset.lang); titleScreen(); return; }
     const b = e.target.closest('[data-go]');
     if (!b) return;
     ({
@@ -148,7 +148,7 @@ function newCampaignScreen() {
     if (e.target.closest('[data-back]')) return titleScreen();
     if (e.target.closest('[data-start]')) {
       if (loadRun() && !(await confirmBox(t('new.overwrite')))) return;
-      const name = (el.querySelector('#nm').value || '').trim().slice(0, 16) || tr(app.roster.find((r) => r.id === avatar)?.name) || 'Player';
+      const name = (el.querySelector('#nm').value || '').trim().slice(0, 16) || tr(app.roster.find((r) => r.id === avatar)?.name) || t('common.player');
       setSetting('name', name);
       setSetting('avatar', avatar);
       setSetting('difficulty', diff);
@@ -396,7 +396,7 @@ async function startFree(o) {
     variant: o.variant === 'custom' ? 'kalah' : o.variant, rules: o.variant === 'custom' ? customRules(o) : undefined,
     seed: (Date.now() >>> 0), wins: o.wins, firstPlayer: first,
     label: o.variant === 'custom' ? t('variant.custom') : undefined,
-    human: { name: s.name || 'Player', avatar, mult: 1, energy: 6 },
+    human: { name: s.name || tr(app.roster.find((r) => r.id === avatar)?.name) || t('common.player'), avatar, mult: 1, energy: 6 },
     opponent: { id: opp.id, name: opp.name, skill: o.difficulty },
   });
   showBoard(false);
@@ -482,7 +482,7 @@ export function settingsScreen(back, tab = 'game') {
   const tabs = ['game', 'look', 'sound', 'keys'];
   const body = {
     game: `
-      <div class="field"><span class="lbl">${t('settings.language')}</span>${seg('lang', Object.entries(LANGS), s.lang)}</div>
+      <div class="field"><span class="lbl">${t('settings.language')}</span><div class="seg langs" data-seg="lang">${Object.entries(LANGS).map(([k, v]) => `<button type="button" data-v="${k}" class="${k === s.lang ? 'on' : ''}">${flagSVG(k)} ${v}</button>`).join('')}</div></div>
       <div class="field"><span class="lbl">${t('common.difficulty')}</span>${seg('difficulty', SKILLS.map((d) => [d, t('diff.' + d)]), s.difficulty)}</div>
       <div class="field"><span class="lbl">${t('settings.speed')}</span>${seg('speed', ['slow', 'normal', 'fast'].map((v) => [v, t('settings.speed.' + v)]), s.speed)}</div>
       <label class="check"><input type="checkbox" data-c="showMoves" ${s.showMoves ? 'checked' : ''}>${t('settings.showMoves')}</label>
