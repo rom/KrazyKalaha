@@ -1,0 +1,7 @@
+[Unit]
+Description=Reload the Krazy Kalaha TLS certificate
+After=krazykalaha.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload krazykalaha.service

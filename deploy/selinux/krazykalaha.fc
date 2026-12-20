@@ -1,0 +1,8 @@
+/usr/local/bin/krazykalaha                       --  gen_context(system_u:object_r:krazykalaha_exec_t,s0)
+/etc/krazykalaha(/.*)?                               gen_context(system_u:object_r:krazykalaha_etc_t,s0)
+/etc/krazykalaha/tls(/.*)?                           gen_context(system_u:object_r:krazykalaha_cert_t,s0)
+/var/lib/krazykalaha(/.*)?                           gen_context(system_u:object_r:krazykalaha_var_lib_t,s0)
+/var/lib/private/krazykalaha(/.*)?                   gen_context(system_u:object_r:krazykalaha_var_lib_t,s0)
+/var/lib/krazykalaha-acme(/.*)?                      gen_context(system_u:object_r:krazykalaha_acme_t,s0)
+/usr/lib/systemd/system/krazykalaha.*            --  gen_context(system_u:object_r:krazykalaha_unit_file_t,s0)
+/etc/systemd/system/krazykalaha.*                --  gen_context(system_u:object_r:krazykalaha_unit_file_t,s0)

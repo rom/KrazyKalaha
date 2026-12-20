@@ -1,0 +1,88 @@
+# SELinux policy module for the Krazy Kalaha game server.
+# Build & install: deploy/selinux/build.sh [PORTS]   (needs selinux-policy-devel)
+#
+# The server runs in its own domain krazykalaha_t. It may bind its own port
+# (krazykalaha_port_t, plus the standard http ports for 80/443), read its
+# configuration and TLS files, read the ACME webroot and manage its state
+# directory. It cannot execute programs, connect anywhere or read other
+# services' data.
+policy_module(krazykalaha, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type krazykalaha_t;
+type krazykalaha_exec_t;
+init_daemon_domain(krazykalaha_t, krazykalaha_exec_t)
+
+type krazykalaha_etc_t;
+files_config_file(krazykalaha_etc_t)
+
+type krazykalaha_cert_t;
+files_type(krazykalaha_cert_t)
+
+# high score table
+type krazykalaha_var_lib_t;
+files_type(krazykalaha_var_lib_t)
+
+# Let's Encrypt webroot (written by certbot/lego, read by the server)
+type krazykalaha_acme_t;
+files_type(krazykalaha_acme_t)
+
+# the game port(s):  semanage port -a -t krazykalaha_port_t -p tcp 8080
+type krazykalaha_port_t;
+corenet_port(krazykalaha_port_t)
+
+type krazykalaha_unit_file_t;
+systemd_unit_file(krazykalaha_unit_file_t)
+
+########################################
+# Local policy
+########################################
+
+# the built-in sandbox: drop capabilities, set rlimits, switch user when
+# started as root
+allow krazykalaha_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow krazykalaha_t self:capability { net_bind_service setpcap setuid setgid chown };
+dontaudit krazykalaha_t self:capability { dac_override dac_read_search sys_admin };
+allow krazykalaha_t self:fifo_file rw_fifo_file_perms;
+allow krazykalaha_t self:unix_dgram_socket create_socket_perms;
+
+# listening sockets only (no name_connect anywhere)
+allow krazykalaha_t self:tcp_socket create_stream_socket_perms;
+corenet_tcp_bind_generic_node(krazykalaha_t)
+allow krazykalaha_t krazykalaha_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(krazykalaha_t)
+corenet_tcp_bind_http_cache_port(krazykalaha_t)
+corenet_sendrecv_all_client_packets(krazykalaha_t)
+
+read_files_pattern(krazykalaha_t, krazykalaha_etc_t, krazykalaha_etc_t)
+list_dirs_pattern(krazykalaha_t, krazykalaha_etc_t, krazykalaha_etc_t)
+read_files_pattern(krazykalaha_t, krazykalaha_cert_t, krazykalaha_cert_t)
+read_lnk_files_pattern(krazykalaha_t, krazykalaha_cert_t, krazykalaha_cert_t)
+list_dirs_pattern(krazykalaha_t, krazykalaha_cert_t, krazykalaha_cert_t)
+read_files_pattern(krazykalaha_t, krazykalaha_acme_t, krazykalaha_acme_t)
+list_dirs_pattern(krazykalaha_t, krazykalaha_acme_t, krazykalaha_acme_t)
+manage_files_pattern(krazykalaha_t, krazykalaha_var_lib_t, krazykalaha_var_lib_t)
+manage_dirs_pattern(krazykalaha_t, krazykalaha_var_lib_t, krazykalaha_var_lib_t)
+files_var_lib_filetrans(krazykalaha_t, krazykalaha_var_lib_t, { dir file })
+
+kernel_read_system_state(krazykalaha_t)
+kernel_read_kernel_sysctls(krazykalaha_t)
+dev_read_urand(krazykalaha_t)
+dev_read_rand(krazykalaha_t)
+dev_rw_null(krazykalaha_t)
+files_read_etc_files(krazykalaha_t)
+miscfiles_read_localization(krazykalaha_t)
+logging_send_syslog_msg(krazykalaha_t)
+fs_getattr_all_fs(krazykalaha_t)
+auth_read_passwd(krazykalaha_t)
+
+optional_policy(`
+	# certificates referenced from /etc/letsencrypt
+	miscfiles_read_generic_certs(krazykalaha_t)
+')
+
+# Deliberately absent: execute permissions on any file type, name_connect on
+# any port, and access to other services' files.
