@@ -145,9 +145,10 @@ class Match {
 
   buildHud() {
     const sp = this.spec;
-    $('hud-level').textContent = sp.label || t('variant.' + sp.variant);
+    const label = typeof sp.label === 'function' ? sp.label() : sp.label;
+    $('hud-level').textContent = label || t('variant.' + sp.variant);
     const winsTxt = (sp.wins || 1) > 1 ? ' · ' + t('game.firstTo', { n: sp.wins }) : '';
-    $('hud-variant').textContent = (sp.label ? t('variant.' + sp.variant) : t('variant.' + sp.variant + '.short')) + winsTxt;
+    $('hud-variant').textContent = (label ? t('variant.' + sp.variant) : t('variant.' + sp.variant + '.short')) + winsTxt;
     $('btn-view').textContent = settings().view === '3d' ? '2D' : '3D';
     const me = this.players[0];
     $('player-card').innerHTML = `<div class="av">${portraitSVG(me.charId, 64)}</div><div><b>${esc(me.name)}</b><small>${this.demo ? t('game.demo') : ''}</small></div>`;
@@ -523,7 +524,7 @@ class Match {
     else if (w === 1) { if (!this.demo) sfx('lose'); this.mood('happy'); this.anim('celebrate'); this.say('win', 2200); }
     await sleep(1700);
     if (done) return;
-    const sheet = showSheet(`<div class="panel result"><h2>${esc(t('game.gameOver', { n: this.gameNo + 1 }))}</h2>
+    const sheet = showSheet(() => `<div class="panel result"><h2>${esc(t('game.gameOver', { n: this.gameNo + 1 }))}</h2>
       <div class="row" style="justify-content:center">${this.players.map((p, i) => `<span class="chip"><span class="av">${portraitSVG(p.charId, 40)}</span>${esc(p.name)} <b>${i === 0 ? a : b}</b> <span class="tc">${'●'.repeat(this.wins[i])}</span></span>`).join('')}</div>
       <p>${esc(t('game.matchScore', { a: this.wins[0], b: this.wins[1], n: this.spec.wins }))}</p>
       <button class="btn primary" data-act="next">${t('game.nextGame')}</button></div>`);

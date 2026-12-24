@@ -1,10 +1,12 @@
 // Krazy Kalaha: boot, the frame loop and input routing.
 
-import { loadLanguages, setLang, applyI18n, t, LANGS, getLang, flagSVG } from './i18n.js';
+import { loadLanguages, setLang, applyI18n, t, LANGS } from './i18n.js';
+import { mountFlags, showFlags } from './ui/langflags.js';
 import { loadSettings, settings, setSetting, applyTheme, actionFor, onSetting } from './settings.js';
 import { getConfig } from './api.js';
 import { setArcadeMode } from './arcade.js';
-import { app, resizeScene, toggleView, sheetOpen, preload3D } from './app.js';
+import { app, resizeScene, toggleView, sheetOpen, redrawSheet, preload3D } from './app.js';
+import { sfx } from './audio/sfx.js';
 import { ROSTER } from './art/characters.js';
 import { audio } from './audio/engine.js';
 import { titleScreen, pauseMenu, helpScreen, stopDemo, toggleFullscreen } from './ui/screens.js';
@@ -19,7 +21,6 @@ async function boot() {
   loadSettings(config);
   setLang(settings().lang);
   applyI18n();
-  langButton();
   applyTheme();
   const a = audio();
   a.setMusicVolume(settings().music / 100);
@@ -132,27 +133,18 @@ $('btn-view').addEventListener('click', () => toggleView());
 $('btn-help').addEventListener('click', () => pauseMenu());
 
 // ------------------------------------------------------------ language
-// The flag button in the match header cycles through the languages; the title
-// screen and Settings → Game set it too. Every change goes through the
-// 'lang' setting, so all of them stay in sync.
-function langButton() {
-  const codes = Object.keys(LANGS);
-  const next = codes[(codes.indexOf(getLang()) + 1) % codes.length];
-  const b = $('btn-lang');
-  b.innerHTML = flagSVG(getLang());
-  b.title = `${LANGS[getLang()]} → ${LANGS[next]}`;
-  b.dataset.next = next;
-}
-$('btn-lang').addEventListener('click', (e) => setSetting('lang', e.currentTarget.dataset.next));
+// The flags in the corner and Settings → Game both change the 'lang' setting;
+// everything on screen follows it.
+mountFlags(LANGS, (l) => { sfx('click'); setSetting('lang', l); });
+showFlags(true);
 onSetting((k, v) => {
   if (k !== 'lang' && k !== '*') return;
   setLang(settings().lang);
   applyI18n();
-  langButton();
+  if (k === 'lang') { if (app.screen) app.screen.redraw(); else redrawSheet(); }
   const m = app.match;
   if (m && m.buildHud) { try { m.buildHud(); if (m.st && !m.st.over) m.updateTurnUi(); } catch (err) { console.warn(err); } }
 });
-langButton();
 
 // ------------------------------------------------------------ gamepads
 // Standard mapping: A=0 B=1 X=2 Y=3, Start=9, D-pad 12-15, left stick axes 0/1.
