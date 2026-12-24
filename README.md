@@ -48,7 +48,8 @@ Swedish, and a hardened single-binary Go server.
 - **Demo mode**, **built-in help** with rules and diagrams for every variant,
   **top 10** per difficulty, **remappable keys**, gamepad and touch.
 - **Responsive:** phones (portrait board), tablets, desktops and 4K TVs.
-- **English and Swedish** everywhere.
+- **English and Swedish** everywhere: follows the browser, or pick a flag in
+  the top right corner.
 - **Server:** one static Go binary with the client embedded; every option on
   the command line, in a JSON config file or in the environment; TLS with
   hot reload; Landlock, seccomp, capability dropping and `no_new_privs`;

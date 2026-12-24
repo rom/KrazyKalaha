@@ -21,9 +21,8 @@ Everything below is also in the game itself: **Help & rules** (or **F1**).
 | Exit to arcade | only shown inside the Arcade launcher |
 
 **Language:** click a flag — 🇬🇧 English or 🇸🇪 Svenska — in the top right
-corner of the title screen. During a match the flag button in the header
-switches language on the spot, and **Settings → Game → Language** offers the
-same choice. All three are one setting, remembered in the browser.
+corner, also during a match. **Settings → Game → Language** offers the same
+choice. Both are one setting, remembered in the browser.
 
 ## The board and a move
 
